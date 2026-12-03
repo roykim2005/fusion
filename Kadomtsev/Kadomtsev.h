@@ -57,6 +57,7 @@ private:
     void compute_profiles();
     void integrate_helical_flux();
     void run_post_solve_sanity_checks() const;
+    void equilibrium_init();
 
     double interpolate(const std::vector<double>& x_arr, const std::vector<double>& y_arr, double x_val) const;
     double find_root_bisection(double (*func)(double, const Kadomtsev*), double low, double high, double tol = 1e-6);
