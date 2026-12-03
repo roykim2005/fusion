@@ -89,7 +89,7 @@ int main(int argc, char* argv[]) {
         }
         std::cout << "Scales: Tc = " << Tc << " keV, eta_c = " << eta_c << " ohm m\n";
         
-
+        time_history << "# Tc[keV]= " << Tc << " t_final[s]= " << t_final << "\n";
         time_history << "# t_hat\tT_center/Tc\tq_center\n";
 
         int crash_count = 0;
@@ -98,7 +98,6 @@ int main(int argc, char* argv[]) {
         long n_steps = std::llround(1.0 / dt_hat);
         for (long n = 0; n < n_steps; ++n) {
             double t_hat = n * dt_hat;
-            double t_phys = t_hat * t_final; // seconds
             model.set_current_time(t_hat);
 
             if (model.get_q0() < q_crit) {
