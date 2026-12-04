@@ -282,7 +282,7 @@ void Kadomtsev::compute_profiles() {
     for (int i = 0; i < Nr - 1; ++i) n_half[i] = nhat(r[i] + 0.5 * dr);
 }
 
-// fixing thermal balance equation
+// fixing thermal balance equation, no time dependence so we are using RK4 instead of CN/backward euler.
 void Kadomtsev::equilibrium_init() {
     auto nchi = [&](double x) {
         double nh = (1.0 - xi_n) * std::pow(std::max(0.0, 1.0 - x * x), n_exp) + xi_n;
@@ -293,26 +293,29 @@ void Kadomtsev::equilibrium_init() {
         double Xv = r[0] * r[0] * std::pow(Y0, 1.5) / 2.0;
         double Yv = Y0 - r[0] * r[0] * std::pow(Y0, 1.5) / (4.0 * nchi(0.0));
         Xg[0] = Xv; Yg[0] = Yv;
-        const int m = 20;
+        const int m = 20; // may decrease h step size
         for (int i = 0; i < Nr - 1; ++i) {
             double h = (r[i + 1] - r[i]) / m, x = r[i];
             for (int k = 0; k < m; ++k) {
                 auto f = [&](double xx, double XX, double YY, double& dX, double& dY) {
-                    dX = xx * std::pow(std::max(YY, 0.0), 1.5);
-                    dY = -XX / (xx * nchi(xx));
+                    dX = xx * std::pow(std::max(YY, 0.0), 1.5); // heating
+                    dY = -XX / (xx * nchi(xx)); // conduction
                 };
-                double k1X, k1Y, k2X, k2Y, k3X, k3Y, k4X, k4Y; f(x, Xv, Yv, k1X, k1Y); f(x + 0.5*h, Xv + 0.5*h*k1X, Yv + 0.5*h*k1Y, k2X, k2Y);
-                f(x + 0.5*h, Xv + 0.5*h*k2X, Yv + 0.5*h*k2Y, k3X, k3Y); f(x + h, Xv + h*k3X, Yv + h*k3Y, k4X, k4Y); Xv += h * (k1X + 2*k2X + 2*k3X + k4X) / 6.0;
-                Yv += h * (k1Y + 2*k2Y + 2*k3Y + k4Y) / 6.0; x += h;
+                double k1X, k1Y, k2X, k2Y, k3X, k3Y, k4X, k4Y; f(x, Xv, Yv, k1X, k1Y);
+                f(x + 0.5*h, Xv + 0.5*h*k1X, Yv + 0.5*h*k1Y, k2X, k2Y); 
+                f(x + 0.5*h, Xv + 0.5*h*k2X, Yv + 0.5*h*k2Y, k3X, k3Y); 
+                f(x + h, Xv + h*k3X, Yv + h*k3Y, k4X, k4Y); 
+                Xv += h * (k1X + 2*k2X + 2*k3X + k4X) / 6.0; 
+                Yv += h * (k1Y + 2*k2Y + 2*k3Y + k4Y) / 6.0; x += h; 
             }
-            Xg[i + 1] = Xv; Yg[i + 1] = Yv;
+            Xg[i + 1] = Xv; Yg[i + 1] = Yv; 
         }
         double s = std::pow(theta / (kappa * qa * qa * Xv * Xv), 0.4);
         return s * std::max(Yv, 0.0);
     };
-
+    // somewhere between 50 to 100 iterations should be good?
     double lo = 1e-2, hi = 200.0;
-    for (int it = 0; it < 80; ++it) {
+    for (int it = 0; it < 75; ++it) {
         double mid = 0.5 * (lo + hi);
         if (shoot(mid) > Tedge_hat) lo = mid; else hi = mid;
     }
