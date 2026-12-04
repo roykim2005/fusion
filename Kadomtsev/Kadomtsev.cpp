@@ -333,7 +333,7 @@ void Kadomtsev::equilibrium_init() {
 
     std::cout << "Equilibrium: q(0) = " << q_pre[0] << ", T_hat(0) = " << T_pre[0]
               << ", zeta = " << Yg[Nr - 1] / Y0 << "\n";
-    if (q_pre[0] >= 1.0) std::cout << "WARNING: steady q(0) >= 1, no sawtooth expected.\n";
+    if (q_pre[0] >= 1.0) std::cout << "steady q(0) >= 1, no sawtooth.\n";
 }
 
 // integrates d psi/dr
